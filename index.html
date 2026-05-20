@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Elad Dreifuss</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.4.0/p5.js"></script>
+    <style>
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url("https://www.transparenttextures.com/patterns/stardust.png"); 
+            opacity: 0.1; 
+            z-index: 9999;
+            pointer-events: none;
+            filter: contrast(180%) brightness(120%);
+        }
+
+        :root {
+            --bg-color: #000;
+            --text-color: #fff;
+            --accent-blue: #0055ff;
+            --glow-blue: #00f;
+            --grid-line: 1px solid #fff;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: "Helvetica", "Arial", sans-serif;
+            text-transform: uppercase;
+        }
+
+        canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .container {
+            position: relative;
+            z-index: 2;
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            grid-template-rows: 140px 1.4fr 1fr; /* Extra room to prevent titles touching */
+            height: 100vh;
+            width: 100vw;
+            border-top: var(--grid-line);
+            border-left: var(--grid-line);
+        }
+
+        header {
+            grid-column: 1 / -1;
+            display: flex;
+            align-items: center;
+            padding: 0 40px;
+            border-bottom: var(--grid-line);
+            border-right: var(--grid-line);
+            font-size: 6rem;
+            font-weight: 900;
+            letter-spacing: -0.07em;
+            transition: all 0.3s ease;
+        }
+
+        header:hover {
+            color: var(--accent-blue);
+            text-shadow: 0 0 20px var(--glow-blue);
+        }
+
+        .grid-item {
+            border-right: var(--grid-line);
+            border-bottom: var(--grid-line);
+            display: flex;
+            align-items: flex-end; 
+            justify-content: flex-start; 
+            padding: 40px;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+            position: relative;
+        }
+
+        /* FIX: Makes the whole square glow blue on hover */
+        .grid-item:hover {
+            background: rgba(0, 85, 255, 0.15);
+            color: var(--accent-blue);
+            box-shadow: inset 0 0 0 2px var(--accent-blue);
+        }
+
+        .grid-item h2 {
+            font-size: clamp(1.5rem, 4vw, 5rem);
+            line-height: 0.8;
+            font-weight: 900;
+            margin: 0;
+            text-align: left;
+            pointer-events: none;
+        }
+
+        .item-1 { grid-column: 1 / 7; }
+        .item-2 { grid-column: 7 / 13; }
+        .item-3 { grid-column: 1 / 5; }
+        .item-4 { grid-column: 5 / 10; }
+        .item-5 { grid-column: 10 / 13; }
+
+        #overlay {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 94vw;
+            height: 90vh;
+            background: #000;
+            display: none;
+            z-index: 100;
+            border: 1px solid var(--accent-blue);
+            cursor: pointer;
+        }
+
+        #overlay img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: grayscale(1) brightness(0.2) contrast(1.2);
+            position: absolute;
+        }
+
+        #overlay-content {
+            position: relative;
+            z-index: 101;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 100px; /* Aligned padding for title and subtext */
+            box-sizing: border-box;
+            background: linear-gradient(transparent, rgba(0,0,15,0.9));
+            pointer-events: none;
+        }
+
+        #main-statement { 
+            font-size: clamp(3rem, 8vw, 9rem); /* Smaller titles */
+            font-weight: 900; 
+            line-height: 0.8;
+            margin-bottom: 25px;
+            color: var(--accent-blue);
+            text-align: left;
+        }
+
+        #sub-description { 
+            font-size: 1.5rem; 
+            max-width: 850px;
+            line-height: 1.4;
+            text-transform: none;
+            color: #ffffff; /* Pure White */
+            text-align: left;
+            min-height: 120px;
+        }
+
+        #close-btn {
+            position: absolute;
+            top: 20px;
+            right: 40px;
+            font-size: 5rem;
+            z-index: 102;
+            color: var(--accent-blue);
+        }
+    </style>
+</head>
+<body>
+
+    <div id="overlay" onclick="closeOverlay()">
+        <span id="close-btn">✕</span>
+        <img id="overlay-img" src="" alt="">
+        <div id="overlay-content">
+            <div id="main-statement"></div>
+            <div id="sub-description"></div>
+        </div>
+    </div>
+
+    <div class="container">
+        <header>Elad Dreifuss</header>
+        <div class="grid-item item-1" onclick="openOverlay('image1.png', 'Complex<br>Worlds', 'The intersection of visual communication and sociological inquiry. I am interested in how layered structures—both digital and social—create meaning. This project explores the tension between chaos and rigid systematic design.')">
+            <h2>complex<br>worlds</h2>
+        </div>
+        <div class="grid-item item-2" onclick="openOverlay('image2.jpeg', 'Ink', 'In a world dominated by the temporary nature of pixels, ink represents a finality. It is the friction of the physical medium against the surface. My work with typography often returns to the stark, angular traditions of mid-century signage.')">
+            <h2>i love<br>ink</h2>
+        </div>
+        <div class="grid-item item-3" onclick="openOverlay('image3.jpeg', 'Identities', 'An analysis of persona through the lens of critical theory and experimental pop culture. From the transformative visual DNA of artists to the intersectional frameworks of daily life, I explore how we mask and reveal ourselves.')">
+            <h2>identities</h2>
+        </div>
+        <div class="grid-item item-4" onclick="openOverlay('image4.JPG', 'Movement', 'Movement is the soul of interface. Using tools like After Effects to explore complex morphing and easing, I look for the rhythm in the machine. It is not just about moving from A to B; it is about the emotional weight.')">
+            <h2>movement</h2>
+        </div>
+        <div class="grid-item item-5" onclick="openOverlay('image5.JPG', 'photography', 'Observing the brutalist architecture and historical signage of Jerusalem. Photography is my method of documenting the fetishism of commodities and the stark, angular beauty of the landscape.')">
+            <h2>to take<br>pictures</h2>
+        </div>
+    </div>
+
+    <script>
+        let typeInterval;
+
+        function openOverlay(fileName, title, text) {
+            document.getElementById('overlay-img').src = `pictures/${fileName}`;
+            document.getElementById('main-statement').innerHTML = title;
+            document.getElementById('overlay').style.display = 'block';
+            
+            const target = document.getElementById('sub-description');
+            target.innerHTML = "";
+            let i = 0;
+            clearInterval(typeInterval);
+            
+            // FAST Live-text speed (15ms)
+            typeInterval = setInterval(() => {
+                if (i < text.length) {
+                    target.innerHTML += text.charAt(i);
+                    i++;
+                } else {
+                    clearInterval(typeInterval);
+                }
+            }, 15); 
+        }
+
+        function closeOverlay() {
+            document.getElementById('overlay').style.display = 'none';
+            clearInterval(typeInterval);
+        }
+
+        function setup() {
+            let canvas = createCanvas(windowWidth, windowHeight);
+            canvas.style('display', 'block');
+        }
+
+        function windowResized() {
+            resizeCanvas(windowWidth, windowHeight);
+        }
+
+        function draw() {
+            background(0);
+            
+            drawingContext.shadowBlur = mouseIsPressed ? 40 : 15;
+            drawingContext.shadowColor = color(0, 0, 255);
+
+            noStroke();
+            if (mouseIsPressed) {
+                fill(0, 0, 180, 100); 
+            } else {
+                fill(0, 0, 60, 40); 
+            }
+            rect(width * 0.7, height * 0.2, 400, 400);
+            circle(width * 0.2, height * 0.6, 300);
+
+            drawingContext.shadowBlur = 0;
+            stroke(0, 50, 255, 120);
+            strokeWeight(0.5);
+            line(mouseX, 0, mouseX, height);
+            line(0, mouseY, width, mouseY);
+
+            for (let i = 0; i < 300; i++) {
+                stroke(0, 50, 255, 30);
+                point(random(width), random(height));
+            }
+        }
+    </script>
+</body>
+</html>
